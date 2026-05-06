@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI‑Infused OS – Prototype</title>
+  <!-- Minimal internal styles for hovers/animations; all component styling uses inline style attributes. -->
+  <style>
+    :root{--bg:#0b0f1a;--card:#101725aa;--glass:#0f172a99;--text:#e6eaf2;--sub:#a9b0bf;--accent:#7c5cff;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--muted:#252f42;}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+    @keyframes floatIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .card{transition:transform .25s ease, box-shadow .25s ease;}
+    .card:hover{transform:translateY(-4px);box-shadow:0 10px 30px #0005}
+    .btn{cursor:pointer;transition:transform .15s ease, box-shadow .15s ease, background .2s ease}
+    .btn:hover{transform:translateY(-1px)}
+    .chip{border:1px solid #2b3750;transition:background .2s ease}
+    .chip:hover{background:#1a2235}
+    .dock-icon{filter:drop-shadow(0 6px 10px #0006);transition:transform .2s ease}
+    .dock-icon:hover{transform:translateY(-6px) scale(1.05)}
+    .grid{display:grid;gap:16px}
+    @media(min-width:1100px){.grid-cols{grid-template-columns:repeat(12,1fr)}}
+  </style>
+</head>
+<body style="background:radial-gradient(1200px 800px at 15% -10%, #162037 0%, rgba(11,15,26,0) 60%), radial-gradient(900px 700px at 100% 0%, #22174a 0%, rgba(11,15,26,0) 50%), var(--bg); color:var(--text); font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu;">
+
+  <!-- Top Bar -->
+  <header style="position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between; padding:14px 20px; background:linear-gradient(180deg, rgba(10,14,24,.9), rgba(10,14,24,.65)); backdrop-filter: blur(12px); border-bottom:1px solid #1f2a44;">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <div style="width:34px; height:34px; background:linear-gradient(145deg, var(--accent), #4c9fff); border-radius:10px; display:grid; place-items:center; font-weight:800;">AI</div>
+      <div>
+        <div style="font-size:14px; color:var(--sub); line-height:1;">AI‑Infused OS</div>
+        <div style="font-weight:700; letter-spacing:.4px;">Cognitive Resource Orchestrator</div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <span id="statusChip" class="chip" style="padding:6px 10px; border-radius:999px; background:#12203b; color:#9fc4ff; font-size:12px;">Online • Adaptive</span>
+      <span id="clock" style="font-feature-settings:'tnum' 1; font-variant-numeric:tabular-nums; color:var(--sub);"></span>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <main class="grid grid-cols" style="padding:18px; max-width:1280px; margin:0 auto; animation:floatIn .5s ease both;">
+    <!-- Left Column: System & Predictions -->
+    <section style="grid-column:span 8; display:grid; gap:16px; grid-template-columns:repeat(8,1fr);">
+
+      <!-- Live Resources Card -->
+      <div class="card" style="grid-column:span 5; background:var(--glass); border:1px solid #1c2844; border-radius:16px; padding:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="margin:0; font-size:18px;">Live System Resources</h3>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="chip" style="padding:4px 8px; border-radius:999px; font-size:12px;">CPU</span>
+            <span class="chip" style="padding:4px 8px; border-radius:999px; font-size:12px;">Memory</span>
+            <span class="chip" style="padding:4px 8px; border-radius:999px; font-size:12px;">I/O</span>
+            <span class="chip" style="padding:4px 8px; border-radius:999px; font-size:12px;">Network</span>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1.3fr .7fr; gap:12px; align-items:center;">
+          <canvas id="chartCPU" height="140" style="width:100%; background:#0d1323; border:1px solid #1b2743; border-radius:10px;"></canvas>
+          <div style="display:grid; gap:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; background:#0d1323; border:1px solid #1b2743; border-radius:10px; padding:10px;">
+              <span style="color:var(--sub); font-size:12px;">CPU</span>
+              <div style="display:flex; align-items:center; gap:8px;"><div id="cpuBubble" style="width:10px; height:10px; border-radius:999px; background:var(--ok);"></div><strong id="cpuNow">–%</strong></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; background:#0d1323; border:1px solid #1b2743; border-radius:10px; padding:10px;">
+              <span style="color:var(--sub); font-size:12px;">Memory</span>
+              <div style="display:flex; align-items:center; gap:8px;"><div id="memBubble" style="width:10px; height:10px; border-radius:999px; background:var(--ok);"></div><strong id="memNow">–%</strong></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; background:#0d1323; border:1px solid #1b2743; border-radius:10px; padding:10px;">
+              <span style="color:var(--sub); font-size:12px;">Disk I/O</span>
+              <strong id="ioNow">– MB/s</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; background:#0d1323; border:1px solid #1b2743; border-radius:10px; padding:10px;">
+              <span style="color:var(--sub); font-size:12px;">Network</span>
+              <strong id="netNow">– Mbps</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Predictions Card -->
+      <div class="card" style="grid-column:span 3; background:var(--glass); border:1px solid #1c2844; border-radius:16px; padding:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 style="margin:0; font-size:18px;">AI Predictions</h3>
+          <span style="font-size:12px; color:var(--sub)">Next 10s</span>
+        </div>
+        <canvas id="chartPred" height="120" style="width:100%; background:#0d1323; border:1px solid #1b2743; border-radius:10px;"></canvas>
+        <div style="margin-top:10px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div style="background:#0d1323; border:1px solid #1b2743; border-radius:10px; padding:10px;">
+            <div style="font-size:12px; color:var(--sub)">Forecast CPU</div>
+            <div style="font-size:22px; font-weight:800;" id="predCPU">–%</div>
+          </div>
+          <div style="background:#0d1323; border:1px solid #1b2743; border-radius:10px; padding:10px;">
+            <div style="font-size:12px; color:var(--sub)">Forecast Memory</div>
+            <div style="font-size:22px; font-weight:800;" id="predMem">–%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Anomaly Detection -->
+      <div class="card" style="grid-column:span 4; background:var(--glass); border:1px solid #1c2844; border-radius:16px; padding:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <h3 style="margin:0; font-size:18px;">Anomaly Detection</h3>
+          <span id="anomalyBadge" style="padding:4px 10px; border-radius:999px; background:#12203b; color:#9fc4ff; font-size:12px;">Stable</span>
+        </div>
+        <ul id="anomalyList" style="list-style:none; padding:0; margin:0; display:grid; gap:8px;">
+          <!-- Filled by JS -->
+        </ul>
+      </div>
+
+      <!-- Controls & Policies -->
+      <div class="card" style="grid-column:span 4; background:var(--glass); border:1px solid #1c2844; border-radius:16px; padding:16px;">
+        <h3 style="margin:0 0 8px 0; font-size:18px;">Adaptive Controls</h3>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;">
+          <button id="btnBoost" class="btn" style="padding:12px; border-radius:12px; border:1px solid #283252; background:linear-gradient(145deg, #1a2440, #141c33); color:var(--text);">Boost Critical Apps</button>
+          <button id="btnBalance" class="btn" style="padding:12px; border-radius:12px; border:1px solid #283252; background:linear-gradient(145deg, #1a2440, #141c33); color:var(--text);">Balanced Mode</button>
+          <button id="btnEco" class="btn" style="padding:12px; border-radius:12px; border:1px solid #283252; background:linear-gradient(145deg, #1a2440, #141c33); color:var(--text);">Eco Mode</button>
+        </div>
+        <div style="margin-top:12px; font-size:12px; color:var(--sub);">Policy: <span id="policyText">Adaptive • Learning</span></div>
+      </div>
+
+      <!-- Processes Table -->
+      <div class="card" style="grid-column:span 8; background:var(--glass); border:1px solid #1c2844; border-radius:16px; padding:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:6px;">
+          <h3 style="margin:0; font-size:18px;">Processes</h3>
+          <div style="font-size:12px; color:var(--sub);">AI sets priorities automatically</div>
+        </div>
+        <div style="overflow:auto; border:1px solid #1b2743; border-radius:12px;">
+          <table style="width:100%; border-collapse:collapse; font-size:14px;">
+            <thead>
+            <tr style="background:#0d1323;">
+              <th style="text-align:left; padding:10px; border-bottom:1px solid #1b2743;">PID</th>
+              <th style="text-align:left; padding:10px; border-bottom:1px solid #1b2743;">Name</th>
+              <th style="text-align:left; padding:10px; border-bottom:1px solid #1b2743;">CPU%</th>
+              <th style="text-align:left; padding:10px; border-bottom:1px solid #1b2743;">Mem%</th>
+              <th style="text-align:left; padding:10px; border-bottom:1px solid #1b2743;">Priority</th>
+              <th style="text-align:left; padding:10px; border-bottom:1px solid #1b2743;">Action</th>
+            </tr>
+            </thead>
+            <tbody id="procBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Right Column: Assistant & Logs -->
+    <aside style="grid-column:span 4; display:grid; gap:16px; grid-template-columns:1fr;">
+
+      <!-- Copilot Panel -->
+      <div class="card" style="background:var(--glass); border:1px solid #1c2844; border-radius:16px; padding:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 style="margin:0; font-size:18px;">System Copilot</h3>
+          <span style="font-size:12px; color:var(--sub)">Context‑aware</span>
+        </div>
+        <div id="copilotLog" style="height:160px; overflow:auto; background:#0d1323; border:1px solid #1b2743; border-radius:10px; padding:10px; font-size:13px;"></div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <input id="copilotInput" placeholder="Ask: optimize VS Code…" style="flex:1; padding:10px; border-radius:10px; border:1px solid #283252; background:#0f1629; color:var(--text); outline:none;" />
+          <button id="copilotSend" class="btn" style="padding:10px 14px; border-radius:10px; border:1px solid #283252; background:linear-gradient(145deg, #1a2440, #141c33); color:var(--text);">Send</button>
+        </div>
+      </div>
+
+      <!-- Event Log -->
+      <div class="card" style="background:var(--glass); border:1px solid #1c2844; border-radius:16px; padding:16px;">
+        <h3 style="margin:0 0 8px 0; font-size:18px;">Event Log</h3>
+        <ul id="eventLog" style="list-style:none; padding:0; margin:0; display:grid; gap:8px; max-height:220px; overflow:auto;"></ul>
+      </div>
+
+      <!-- Power Widget -->
+      <div class="card" style="background:var(--glass); border:1px solid #1c2844; border-radius:16px; padding:16px; display:grid; gap:10px;">
+        <h3 style="margin:0; font-size:18px;">Power & Thermal</h3>
+        <div style="display:flex; gap:10px;">
+          <div style="flex:1; background:#0d1323; border:1px solid #1b2743; border-radius:10px; padding:10px;">
+            <div style="font-size:12px; color:var(--sub)">Battery</div>
+            <div id="batteryPct" style="font-size:22px; font-weight:800;">76%</div>
+          </div>
+          <div style="flex:1; background:#0d1323; border:1px solid #1b2743; border-radius:10px; padding:10px;">
+            <div style="font-size:12px; color:var(--sub)">Temp</div>
+            <div id="tempC" style="font-size:22px; font-weight:800;">46°C</div>
+          </div>
+        </div>
+        <canvas id="chartPower" height="90" style="width:100%; background:#0d1323; border:1px solid #1b2743; border-radius:10px;"></canvas>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- Bottom Dock -->
+  <footer style="position:sticky; bottom:0; display:flex; justify-content:center; padding:12px 0 20px;">
+    <div style="backdrop-filter: blur(10px); background:linear-gradient(180deg, #0f1629aa, #0a0f1acc); border:1px solid #1d2742; border-radius:16px; padding:10px 14px; display:flex; gap:16px;">
+      <img class="dock-icon" alt="files" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 24 24' fill='%23e6eaf2'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath fill='%230b0f1a' d='M14 2v6h6'/%3E%3C/svg%3E" />
+      <img class="dock-icon" alt="terminal" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 24 24' fill='%23e6eaf2'%3E%3Cpath d='M3 4h18v16H3z'/%3E%3Cpath fill='%230b0f1a' d='M6 8l3 4-3 4M10 16h8'/%3E%3C/svg%3E" />
+      <img class="dock-icon" alt="browser" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 24 24' fill='%23e6eaf2'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Ccircle cx='12' cy='12' r='6' fill='%230b0f1a'/%3E%3Cpath d='M2 12h20M12 2a15 15 0 0 1 0 20' fill='none' stroke='%230b0f1a' stroke-width='2'/%3E%3C/svg%3E" />
+      <img class="dock-icon" alt="settings" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 24 24' fill='%23e6eaf2'%3E%3Cpath d='M19.14 12.94a7.43 7.43 0 0 0 .06-1 7.43 7.43 0 0 0-.06-1l2.11-1.65a.5.5 0 0 0 .12-.66l-2-3.46a.5.5 0 0 0-.61-.22l-2.49 1a7.22 7.22 0 0 0-1.73-1l-.38-2.65A.5.5 0 0 0 13.5 2h-4a.5.5 0 0 0-.5.41l-.38 2.65a7.22 7.22 0 0 0-1.73 1l-2.49-1a.5.5 0 0 0-.61.22l-2 3.46a.5.5 0 0 0 .12.66L4.86 10a7.43 7.43 0 0 0-.06 1 7.43 7.43 0 0 0 .06 1l-2.11 1.65a.5.5 0 0 0-.12.66l2 3.46a.5.5 0 0 0 .61.22l2.49-1a7.22 7.22 0 0 0 1.73 1l.38 2.65a.5.5 0 0 0 .5.41h4a.5.5 0 0 0 .5-.41l.38-2.65a7.22 7.22 0 0 0 1.73-1l2.49 1a.5.5 0 0 0 .61-.22l2-3.46a.5.5 0 0 0-.12-.66zM11.5 15a3 3 0 1 1 0-6 3 3 0 0 1 0 6z'/%3E%3C/svg%3E" />
+    </div>
+  </footer>
+
+  <script>
+    // Utility helpers
+    const $ = (q)=>document.querySelector(q);
+    const log = (msg)=>{ const li=document.createElement('li'); li.textContent=new Date().toLocaleTimeString()+" – "+msg; document.getElementById('eventLog').prepend(li); };
+
+    // Clock
+    const clockEl = document.getElementById('clock');
+    setInterval(()=>{ const d=new Date(); clockEl.textContent=d.toLocaleString(); }, 1000);
+
+    // Simulated metrics (replace with real system feeds later)
+    let cpu = 22, mem = 38, io = 1.2, net = 4.0, battery=76, temp=46;
+    const cpuSeries = Array.from({length:80},(_,i)=>cpu + Math.sin(i/6)*6 + (Math.random()*3-1.5));
+    const memSeries = Array.from({length:80},(_,i)=>mem + Math.sin(i/12)*4 + (Math.random()*2-1));
+    const powerSeries = Array.from({length:50},()=> 10 + Math.random()*8);
+
+    // Tiny canvas chart drawer (no libs)
+    function drawLine(el, data, color='#7c5cff', prediction=null){
+      const ctx = el.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const W = el.width = Math.max(1, Math.floor(el.clientWidth * dpr));
+      const H = el.height = Math.max(1, Math.floor(el.clientHeight * dpr));
+      // Reset transform to avoid accumulation and scale to DPR
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0,0,el.clientWidth,el.clientHeight);
+
+      const pad=10; const w=el.clientWidth - pad*2; const h=el.clientHeight - pad*2;
+      const min = Math.min(...data) - 2, max = Math.max(...data) + 2;
+      const x = (i)=> pad + (i/(data.length-1))*w;
+      const y = (v)=> pad + h - ( (v-min)/(max-min) )*h;
+      // grid
+      ctx.globalAlpha=.2; ctx.strokeStyle='#2a3552'; ctx.lineWidth=1; for(let i=0;i<5;i++){ctx.beginPath(); const gy=pad + (i/4)*h; ctx.moveTo(pad,gy); ctx.lineTo(pad+w,gy); ctx.stroke();}
+      ctx.globalAlpha=1;
+      // line
+      ctx.beginPath(); ctx.lineWidth=2; ctx.strokeStyle=color; data.forEach((v,i)=>{ const px=x(i), py=y(v); i?ctx.lineTo(px,py):ctx.moveTo(px,py);}); ctx.stroke();
+      // prediction
+      if(prediction){ ctx.setLineDash([6,4]); ctx.strokeStyle='#9fc4ff'; ctx.beginPath(); const baseX=x(data.length-1); const baseY=y(data[data.length-1]); ctx.moveTo(baseX,baseY); prediction.forEach((v,i)=>{ ctx.lineTo( baseX + ((i+1)/prediction.length)*80, y(v));}); ctx.stroke(); ctx.setLineDash([]); }
+    }
+
+    // Simple moving average forecast (acts like GRU/LSTM mock)
+    function forecast(series, steps=10){
+      const w = 8; const last = series.slice(-w);
+      let avg = last.reduce((a,b)=>a+b,0)/last.length; const out=[];
+      for(let i=0;i<steps;i++){ avg += (Math.random()*2-1); out.push(Math.max(0, Math.min(100, avg))); }
+      return out;
+    }
+
+    // Basic anomaly detection (z-score over rolling window)
+    function anomalies(series, latest){
+      const win = series.slice(-30); const mu = win.reduce((a,b)=>a+b,0)/win.length; const sd = Math.sqrt( win.reduce((a,b)=>a+(b-mu)*(b-mu),0)/win.length ) || 1;
+      const z = (latest - mu)/sd; return {z, is: Math.abs(z)>2.1, mu:mu.toFixed(1), sd:sd.toFixed(1)};
+    }
+
+    // Processes (simulated)
+    const processes = [
+      {pid: 3421, name:'Code', cpu:12, mem:9, prio:'High'},
+      {pid: 519, name:'Chrome', cpu:9, mem:11, prio:'Medium'},
+      {pid: 2007, name:'Discord', cpu:5, mem:4, prio:'Low'},
+      {pid: 77, name:'System', cpu:6, mem:6, prio:'High'},
+      {pid: 1432, name:'Docker', cpu:8, mem:12, prio:'Medium'}
+    ];
+    function renderProcs(){
+      const tbody = document.getElementById('procBody');
+      tbody.innerHTML='';
+      processes.forEach(p=>{
+        const tr=document.createElement('tr'); tr.style.borderBottom='1px solid #1b2743';
+        tr.innerHTML = `
+          <td style="padding:10px; color:var(--sub)">${p.pid}</td>
+          <td style="padding:10px;">${p.name}</td>
+          <td style="padding:10px;">${p.cpu.toFixed(1)}</td>
+          <td style="padding:10px;">${p.mem.toFixed(1)}</td>
+          <td style="padding:10px;"><span class="chip" style="padding:4px 8px; border-radius:999px;">${p.prio}</span></td>
+          <td style="padding:10px;">
+            <button class="btn" style="padding:6px 10px; border-radius:8px; border:1px solid #283252; background:#15203a; color:var(--text)" data-pid="${p.pid}">Throttle</button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+      tbody.querySelectorAll('button').forEach(b=> b.addEventListener('click', (e)=>{
+        const pid = +e.currentTarget.dataset.pid; const proc = processes.find(x=>x.pid===pid);
+        if(!proc) return;
+        proc.prio='Low'; proc.cpu = Math.max(0, proc.cpu-3);
+        log(`Throttled PID ${pid}`);
+        renderProcs();
+      }));
+    }
+
+    // Copilot mock
+    function copilotSay(text){ const box=document.getElementById('copilotLog'); const line=document.createElement('div'); line.textContent='🧠 '+text; box.appendChild(line); box.scrollTop = box.scrollHeight; }
+    document.getElementById('copilotSend').addEventListener('click', ()=>{
+      const v = document.getElementById('copilotInput').value.trim(); if(!v) return; copilotSay('Applying: '+v);
+      document.getElementById('copilotInput').value='';
+      log('Copilot task – '+v);
+    });
+
+    // Buttons
+    document.getElementById('btnBoost').addEventListener('click', ()=>{ processes[0].prio='High'; processes[0].cpu+=3; log('Boosted critical apps'); renderProcs(); });
+    document.getElementById('btnBalance').addEventListener('click', ()=>{ processes.forEach(p=>p.prio='Medium'); log('Balanced mode enabled'); renderProcs();});
+    document.getElementById('btnEco').addEventListener('click', ()=>{ processes.forEach(p=>{p.prio='Low'; p.cpu=Math.max(0,p.cpu-2)}); log('Eco mode enabled'); renderProcs();});
+
+    // Main loop
+    const cpuCanvas = document.getElementById('chartCPU');
+    const predCanvas = document.getElementById('chartPred');
+    const powerCanvas = document.getElementById('chartPower');
+
+    function tick(){
+      // Update streams
+      cpu = Math.max(0, Math.min(100, cpu + (Math.random()*6-3)));
+      mem = Math.max(0, Math.min(100, mem + (Math.random()*3-1.5)));
+      io = Math.max(.2, io + (Math.random()*0.6-0.3));
+      net = Math.max(0.5, net + (Math.random()*1.2-0.6));
+      battery = Math.max(5, battery + (Math.random()>.5? -0.1 : 0));
+      temp = Math.min(90, Math.max(30, temp + (cpu>70? .4 : -.2)));
+
+      cpuSeries.push(cpu); if(cpuSeries.length>160) cpuSeries.shift();
+      memSeries.push(mem); if(memSeries.length>160) memSeries.shift();
+      powerSeries.push(temp); if(powerSeries.length>120) powerSeries.shift();
+
+      // Forecast
+      const cpuPred = forecast(cpuSeries, 10);
+      const memPred = forecast(memSeries, 10);
+
+      // Draw
+      drawLine(cpuCanvas, cpuSeries);
+      drawLine(predCanvas, cpuSeries.slice(-60), '#4c9fff', cpuPred);
+      drawLine(powerCanvas, powerSeries, '#f59e0b');
+
+      // Numbers
+      document.getElementById('cpuNow').textContent = cpu.toFixed(0)+'%';
+      document.getElementById('memNow').textContent = mem.toFixed(0)+'%';
+      document.getElementById('ioNow').textContent = io.toFixed(1)+' MB/s';
+      document.getElementById('netNow').textContent = net.toFixed(1)+' Mbps';
+      document.getElementById('predCPU').textContent = (cpuPred.at(-1)||0).toFixed(0)+'%';
+      document.getElementById('predMem').textContent = (memPred.at(-1)||0).toFixed(0)+'%';
+      document.getElementById('batteryPct').textContent = battery.toFixed(0)+'%';
+      document.getElementById('tempC').textContent = temp.toFixed(0)+'°C';
+
+      // Bubbles
+      document.getElementById('cpuBubble').style.background = cpu>80? 'var(--bad)' : cpu>60? 'var(--warn)' : 'var(--ok)';
+      document.getElementById('memBubble').style.background = mem>80? 'var(--bad)' : mem>60? 'var(--warn)' : 'var(--ok)';
+
+      // Anomalies
+      const aCPU = anomalies(cpuSeries, cpu);
+      const aMem = anomalies(memSeries, mem);
+      const list = document.getElementById('anomalyList');
+      list.innerHTML = '';
+      const pushItem = (label, a, value)=>{
+        const li=document.createElement('li');
+        li.style.cssText='display:flex; justify-content:space-between; align-items:center; background:#0d1323; border:1px solid #1b2743; border-radius:10px; padding:8px 10px;';
+        li.innerHTML = `
+          <div style="display:flex; gap:8px; align-items:center;">
+            <div style="width:8px; height:8px; border-radius:999px; background:${a.is?'var(--bad)':'#2dd4bf'}"></div>
+            <strong>${label}</strong>
+            <span style="color:var(--sub); font-size:12px;">z=${a.z.toFixed(2)} (μ=${a.mu}, σ=${a.sd})</span>
+          </div>
+          <div>${value}</div>`;
+        list.appendChild(li);
+      }
+      pushItem('CPU', aCPU, cpu.toFixed(0)+'%');
+      pushItem('Memory', aMem, mem.toFixed(0)+'%');
+
+      const status = (aCPU.is || aMem.is) ? {txt:'Anomaly Risk', bg:'var(--bad)', fg:'#0b0f1a'} : {txt:'Stable', bg:'#12203b', fg:'#9fc4ff'};
+      const badge = document.getElementById('anomalyBadge'); badge.textContent = status.txt; badge.style.background = status.bg; badge.style.color = status.fg;
+    }
+
+    // Initial render
+    renderProcs();
+    copilotSay('Monitoring CPU/Memory and forecasting next 10s…');
+    copilotSay('Anomaly detector armed (z>2.1)');
+    log('Daemon started');
+
+    setInterval(tick, 1000);
+    window.addEventListener('resize', ()=>{ drawLine(document.getElementById('chartCPU'), cpuSeries); drawLine(document.getElementById('chartPred'), cpuSeries.slice(-60), '#4c9fff', forecast(cpuSeries,10)); drawLine(document.getElementById('chartPower'), powerSeries, '#f59e0b'); });
+  </script>
+</body>
+</html>

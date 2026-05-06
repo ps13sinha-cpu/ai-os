@@ -1,0 +1,21 @@
+{
+  "name": "ai-os",
+  "version": "1.0.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "electron": "^30.5.1"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "openai": "^6.1.0",
+    "ps-list": "^9.0.0",
+    "systeminformation": "^5.27.10"
+  }
+}
